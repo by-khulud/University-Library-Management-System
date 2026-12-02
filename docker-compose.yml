@@ -1,0 +1,32 @@
+
+services:
+  db:
+    image: mysql:8.4
+    container_name: university_library_db
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: uni_library
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - library_data:/var/lib/mysql
+      - ./database/01_Database_Schema.sql:/docker-entrypoint-initdb.d/01_Database_Schema.sql:ro
+      - ./database/02_Sample_Data.sql:/docker-entrypoint-initdb.d/02_Sample_Data.sql:ro
+
+  php:
+    build:
+      context: ./library-api
+      dockerfile: Dockerfile
+    container_name: university_library_api
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ./library-api:/var/www/html
+    depends_on:
+      - db
+
+volumes:
+  library_data:
+
